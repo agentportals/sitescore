@@ -1,0 +1,48 @@
+{
+  "name": "@commonsquare/sitecheck",
+  "version": "0.1.0",
+  "description": "How AI agents see your website: an agent-readiness score with a CI gate, and evals where a real agent tries a task on your site and your Agent Portal. By Agent Portals, by Common Square.",
+  "license": "MIT",
+  "author": "Common Square (https://www.commonsquare.com)",
+  "type": "module",
+  "homepage": "https://agentportals.com/check",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/commonsquare/sitecheck.git"
+  },
+  "bugs": {
+    "url": "https://github.com/commonsquare/sitecheck/issues"
+  },
+  "bin": {
+    "sitecheck": "bin/sitecheck.mjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "agents",
+    "ai",
+    "agent-readiness",
+    "llms.txt",
+    "seo",
+    "geo",
+    "evals",
+    "ci",
+    "agent-portals",
+    "commonsquare"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node --test test/sitecheck.test.mjs",
+    "typecheck": "node --check bin/sitecheck.mjs && node --check lib/sitecheck.mjs",
+    "prepublishOnly": "npm test && node bin/sitecheck.mjs help > /dev/null"
+  }
+}
