@@ -1,20 +1,20 @@
 {
-  "name": "@commonsquare/sitecheck",
-  "version": "0.1.0",
+  "name": "sitescore",
+  "version": "0.2.0",
   "description": "How AI agents see your website: an agent-readiness score with a CI gate, and evals where a real agent tries a task on your site and your Agent Portal. By Agent Portals, by Common Square.",
   "license": "MIT",
-  "author": "Common Square (https://www.commonsquare.com)",
+  "author": "Agent Portals by Common Square (https://agentportals.com)",
   "type": "module",
-  "homepage": "https://agentportals.com/check",
+  "homepage": "https://agentportals.com/developers/sitescore",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/commonsquare/sitecheck.git"
+    "url": "git+https://github.com/agentportals/sitescore.git"
   },
   "bugs": {
-    "url": "https://github.com/commonsquare/sitecheck/issues"
+    "url": "https://github.com/agentportals/sitescore/issues"
   },
   "bin": {
-    "sitecheck": "bin/sitecheck.mjs"
+    "sitescore": "bin/sitescore.mjs"
   },
   "files": [
     "bin",
@@ -41,8 +41,8 @@
     "access": "public"
   },
   "scripts": {
-    "test": "node --test test/sitecheck.test.mjs",
-    "typecheck": "node --check bin/sitecheck.mjs && node --check lib/sitecheck.mjs",
-    "prepublishOnly": "npm test && node bin/sitecheck.mjs help > /dev/null"
+    "test": "node --test test/sitescore.test.mjs",
+    "typecheck": "node --check bin/sitescore.mjs && node --check lib/sitescore.mjs",
+    "prepublishOnly": "npm test && node bin/sitescore.mjs help > /dev/null"
   }
 }

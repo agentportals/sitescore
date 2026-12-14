@@ -1,10 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { badgeOf, checkLines, evalLines, main, parseArgs, siteOf } from '../lib/sitecheck.mjs';
+import { badgeOf, scoreLines, evalLines, main, parseArgs, siteOf } from '../lib/sitescore.mjs';
 
 test('reads a command, a website and its flags', () => {
-  assert.deepEqual(parseArgs(['check', 'acme.com', '--min-score', '60', '--json']), { command: 'check', website: 'acme.com', flags: { 'min-score': '60', json: true } });
+  assert.deepEqual(parseArgs(['acme.com', '--min-score', '60', '--json']), { command: 'score', website: 'acme.com', flags: { 'min-score': '60', json: true } });
   assert.deepEqual(parseArgs(['eval', 'acme.com', '--goal', 'Do they ship to Ontario?', '--require-done']).flags, { goal: 'Do they ship to Ontario?', 'require-done': true });
+  assert.equal(parseArgs(['badge', 'acme.com']).command, 'badge');
+  assert.equal(parseArgs(['--min-score', '60', 'acme.com']).website, 'acme.com');
 });
 
 test('takes a website in any form', () => {
@@ -17,7 +19,7 @@ test('writes the badge for a README', () => {
 });
 
 test('prints a score with what fails', () => {
-  const lines = checkLines({ domain: 'acme.com', index: null, quickest: { title: 'Add llms.txt', how: 'Publish it.' }, check: { score: 42, grade: 'D', grade_line: 'Hard for agents', level: 1, level_name: 'Visible', checks: [{ name: 'Sitemap', status: 'fail', fix: 'Publish one' }, { name: 'Readable', status: 'pass', fix: null }] } });
+  const lines = scoreLines({ domain: 'acme.com', index: null, quickest: { title: 'Add llms.txt', how: 'Publish it.' }, check: { score: 42, grade: 'D', grade_line: 'Hard for agents', level: 1, level_name: 'Visible', checks: [{ name: 'Sitemap', status: 'fail', fix: 'Publish one' }, { name: 'Readable', status: 'pass', fix: null }] } });
   assert.equal(lines[0], 'acme.com: 42/100, grade D (Hard for agents), level 1 Visible');
   assert.ok(lines.includes('    ✗ Sitemap: Publish one'));
   assert.ok(!lines.some((l) => l.includes('Readable')));
@@ -33,17 +35,23 @@ test('prints an eval step by step', () => {
 test('refuses what is not a website, and helps', async () => {
   const out = [];
   const err = [];
-  assert.equal(await main(['check', 'nonsense'], (s) => out.push(s), (s) => err.push(s)), 2);
+  assert.equal(await main(['nonsense'], (s) => out.push(s), (s) => err.push(s)), 2);
   assert.match(err[0], /Give a website/);
   assert.equal(await main(['help'], (s) => out.push(s), () => {}), 0);
-  assert.match(out.at(-1), /sitecheck check <website>/);
+  assert.match(out.at(-1), /sitescore <website>/);
+  for (const argv of [[], ['--help'], ['-h']]) {
+    assert.equal(await main(argv, (s) => out.push(s), () => {}), 0);
+    assert.match(out.at(-1), /sitescore <website>/);
+  }
 });
 
 test('refuses a minimum score that is not one, and says its version', async () => {
   const err = [];
-  assert.equal(await main(['check', 'acme.com', '--min-score', 'sixty'], () => {}, (s) => err.push(s)), 2);
+  assert.equal(await main(['acme.com', '--min-score', 'sixty'], () => {}, (s) => err.push(s)), 2);
   assert.match(err[0], /--min-score is a number from 0 to 100/);
   const out = [];
   assert.equal(await main(['version'], (s) => out.push(s), () => {}), 0);
+  assert.equal(await main(['--version'], (s) => out.push(s), () => {}), 0);
+  assert.equal(out[1], out[0]);
   assert.match(out[0], /^\d+\.\d+\.\d+$/);
 });
