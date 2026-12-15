@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { badgeOf, scoreLines, evalLines, main, parseArgs, siteOf } from '../lib/sitescore.mjs';
 
 test('reads a command, a website and its flags', () => {
@@ -54,4 +56,14 @@ test('refuses a minimum score that is not one, and says its version', async () =
   assert.equal(await main(['--version'], (s) => out.push(s), () => {}), 0);
   assert.equal(out[1], out[0]);
   assert.match(out[0], /^\d+\.\d+\.\d+$/);
+});
+
+test('ends quietly when its reader stops early', async () => {
+  const child = spawn(process.execPath, [fileURLToPath(new URL('../bin/sitescore.mjs', import.meta.url)), 'help'], { stdio: ['ignore', 'pipe', 'pipe'] });
+  child.stdout.destroy();
+  let err = '';
+  child.stderr.on('data', (d) => (err += d));
+  const code = await new Promise((r) => child.on('close', r));
+  assert.equal(err, '');
+  assert.equal(code, 0);
 });

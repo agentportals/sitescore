@@ -1,6 +1,6 @@
 {
   "name": "sitescore",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "How AI agents see your website: an agent-readiness score with a CI gate, and evals where a real agent tries a task on your site and your Agent Portal. By Agent Portals, by Common Square.",
   "license": "MIT",
   "author": "Agent Portals by Common Square (https://agentportals.com)",
